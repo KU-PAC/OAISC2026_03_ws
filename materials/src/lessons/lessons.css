@@ -144,6 +144,56 @@
   height: 350px;
   overflow: visible;
 }
+.presentation[data-scene='title'] .heading h1 {
+  font-size: 76px;
+}
+.figure-surface:has(.opening) {
+  background: transparent;
+  height: auto;
+  padding: 38px 0;
+}
+.opening {
+  display: grid;
+  grid-template-columns: 0.96fr 1.1fr;
+  align-items: center;
+  gap: 88px;
+}
+.opening-question {
+  padding: 32px 42px 36px;
+  color: #183446;
+  background: #f4f8f7;
+  border-radius: 8px;
+}
+.opening-question header,
+.question-byline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 26px;
+}
+.opening-question header {
+  padding-bottom: 19px;
+  border-bottom: 1px solid #b0c2c4;
+}
+.opening-question h2 {
+  font-size: 58px;
+  margin: 28px 0;
+}
+.question-byline strong {
+  border: 2px solid currentColor;
+  border-radius: 5px;
+  padding: 3px 18px;
+  color: #526575;
+  animation: cell-arrive 0.35s ease-out both;
+}
+.question-byline strong[data-answered='true'] {
+  color: #13634f;
+  background: #d9eee4;
+}
+.opening-plan { margin: 0; }
+.opening-plan dt { font-size: 25px; color: #efcd88; }
+.opening-plan dd { margin: 6px 0 0; font-size: 35px; font-weight: 600; }
+.opening-plan dd + dt { margin-top: 32px; }
 .figure-surface text {
   fill: var(--diagram-ink);
   font-size: 27px;

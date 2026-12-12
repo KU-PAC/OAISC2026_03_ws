@@ -35,6 +35,7 @@ try {
         id: e.dataset.scene,
       }));
   assert.deepEqual(await pos(), { scene: 0, step: 0, id: "title" });
+  await page.screenshot({ path: new URL("../test-results/01-opening.png", import.meta.url).pathname });
   await page.keyboard.press("ArrowLeft");
   assert.equal((await pos()).step, 0);
   let index = 0;
@@ -120,7 +121,15 @@ try {
         });
       }
     }
-    if (state.id === "stack" || state.id === "design-contract") {
+    if (state.id === "course-map") {
+      const rows = current.locator("tbody tr");
+      assert.equal(await rows.count(), 3);
+      assert.match(await rows.nth(state.step).locator("td[data-mark=true]").first().innerText(), [/通信/, /保存/, /権限/][state.step]);
+    }
+    if (state.id === "stack") {
+      assert.equal(await current.locator(".signal").count(), [1, 3, 6][state.step]);
+    }
+    if (state.id === "design-contract") {
       const selected = current.locator(".blueprint section[data-current=true] h2");
       assert.equal(await selected.innerText(), ["API契約", "データ設計", "アクセス制御"][state.step]);
     }
@@ -171,7 +180,7 @@ try {
       2,
     ),
   );
-  assert.equal(states.length, 119);
+  assert.equal(states.length, 121);
   assert.equal(states[60].id, "handoff");
   const final = await pos();
   assert.equal(final.scene, sceneCount - 1);
@@ -267,15 +276,17 @@ try {
   animatedPage.on("pageerror", (error) => errors.push(error.message));
   await animatedPage.goto(url);
   await animatedPage.locator("h1").waitFor();
+  assert.match(await animatedPage.locator("h1").innerText(), /質問箱で学ぶバックエンド開発/);
+  assert.ok(await animatedPage.getByText("未回答", { exact: true }).isVisible());
+  assert.match(await animatedPage.locator(".opening-plan").innerText(), /原理編[\s\S]+構築編/);
   await animatedPage.keyboard.press("ArrowRight");
   await animatedPage.waitForTimeout(450);
-  assert.match(await animatedPage.locator("figcaption").innerText(), /講師が一覧を取得/);
-  assert.equal(await animatedPage.locator(".signal").count(), 4);
+  assert.match(await animatedPage.locator("figcaption").innerText(), /講師が回答済みに変更/);
+  assert.equal(await animatedPage.locator(".question-byline strong").innerText(), "✓ 回答済み");
   await animatedPage.keyboard.press("ArrowLeft");
   await animatedPage.waitForTimeout(450);
-  assert.match(await animatedPage.locator("figcaption").innerText(), /学生が投稿/);
-  assert.equal(await animatedPage.locator(".signal").count(), 2);
-  assert.equal(await animatedPage.locator(".signal path").last().evaluate(el => getComputedStyle(el).animationName), "trace-message");
+  assert.equal(await animatedPage.locator(".question-byline strong").innerText(), "未回答");
+  assert.equal(await animatedPage.locator(".question-byline strong").evaluate(el => getComputedStyle(el).animationName), "cell-arrive");
   await animatedPage.getByRole("button", { name: "全画面表示を切り替え" }).click();
   await animatedPage.waitForFunction(() => Boolean(document.fullscreenElement));
   await animatedPage.evaluate(() => document.exitFullscreen());

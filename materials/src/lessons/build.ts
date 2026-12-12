@@ -1,11 +1,17 @@
 import { page, listing } from './model'
-import { blueprint, diagram, grid, sequence, sheets } from './figures'
+import { diagram, grid, sequence, sheets } from './figures'
 
-const implementation: [string, string][] = [
-  ['要求と応答を結ぶ', 'Node.js で Hono を実行'],
-  ['行と列を読み書きする', 'Drizzle ORM から SQLite へ'],
-  ['利用者と操作を照合する', 'セッション確認 → 役割判定'],
-]
+const submission = sequence(
+  ['学生の端末', 'Honoと投稿処理', 'Drizzle ORM', 'SQLite'],
+  [
+    [0, 1, 'POST 質問本文'],
+    [1, 2, '投稿者ID・本文'],
+    [2, 3, 'INSERT'],
+    [3, 2, '追加した行'],
+    [2, 1, 'ID付きの質問'],
+    [1, 0, '201 と質問'],
+  ],
+)
 const terminal = (code: string, result: string) =>
   listing('ターミナル · sample/', code, result)
 const base = 'http://127.0.0.1:3000/api/questions'
@@ -29,13 +35,14 @@ export const planning = [
         sheets([
           grid(
             '作例と完了条件',
-            ['段階', '追加する処理', '動作で確かめること'],
+            ['作例', '原理編の設計', '追加する処理', '動作で確かめること'],
             [
-              ['01', '空の一覧を返す', 'GETで200と空配列'],
-              ['02', '投稿を受け付ける', '201とID、不正入力は400'],
-              ['03', 'DBに保存する', '再起動後も同じID'],
+              ['01', '通信', '空の一覧を返す', 'GETで200と空配列'],
+              ['02', '通信', '投稿を受け付ける', '201とID、不正入力は400'],
+              ['03', '保存', 'DBに保存する', '再起動後も同じID'],
               [
                 '04',
+                '権限',
                 'ログインと権限を確認する',
                 '学生は更新不可、講師は更新可',
               ],
@@ -47,23 +54,23 @@ export const planning = [
   ),
   page(
     'stack',
-    '前半の責務に実装技術を割り当てる',
-    '質問箱の仕様はそのままに、各処理を担当するコードと道具を選ぶ。',
-    '設計と技術の対応',
+    '一つの投稿を、どの技術が処理するか',
+    '完成版でログイン済みの学生が質問を1件送る。端末からの要求が、サーバーで動くコードとデータベースを通る順に追う。',
+    '完成版の投稿経路',
     [
-      'API契約 → Hono',
-      'Node.jsがサーバーを動かし、Honoがメソッドとパスに合う関数を呼ぶ。処理はTypeScriptで記述する。',
-      blueprint(0, implementation),
+      '要求を受ける',
+      'Node.jsがサーバーのプログラムを動かす。WebフレームワークのHonoはメソッドとパスで処理を選ぶ。作例04では共通の認証処理を通ってから投稿処理に入る。',
+      diagram(submission(1)),
     ],
     [
-      'データ設計 → DrizzleとSQLite',
-      'SQLiteがファイルに行を保存する。Drizzle ORMは、TypeScriptの値とSQLの列を結ぶ。接続にはbetter-sqlite3を使う。',
-      blueprint(1, implementation),
+      '質問を保存する',
+      '投稿処理が本文を検査し、本人確認で得た投稿者IDと一緒に渡す。Drizzle ORMがSQLを組み立て、SQLiteが質問をファイルに記録する。',
+      diagram(submission(3)),
     ],
     [
-      'アクセス制御 → ミドルウェア',
-      '各ルートの前でセッションを確認する。特定した利用者を、投稿と更新の処理に渡す。',
-      blueprint(2, implementation),
+      '保存結果を返す',
+      'SQLiteが割り当てたIDを含む行を、Drizzleがコードで扱う値に戻す。投稿処理が201と質問を返すので、学生はどの投稿が受理されたか分かる。',
+      diagram(submission(6)),
     ],
   ),
   page(
@@ -102,16 +109,25 @@ export const planning = [
 export const endpoint = [
   page(
     'endpoint',
-    '作例01　GETのハンドラーを組み立てる',
-    '最初の契約は「質問が0件なら200と空の配列」。保存処理は次の作例で加える。',
+    '作例01　なぜWebフレームワークを使うのか',
+    '一覧を取得するGETと投稿するPOSTは同じパスを使う。要求を正しい関数に振り分ける仕事を、同じGETの二つの書き方で比べる。',
     '最小のAPI',
     [
+      '自分で振り分ける場合',
+      '要求を受け取った関数でメソッドとパスを比較する。操作が増えると分岐が増え、どこでログを取り、どの処理に認証をかけるかも自分で管理する。',
+      listing(
+        '標準のRequestを受け取る関数の抜粋',
+        "const path = new URL(request.url).pathname\nif (request.method === 'GET' && path === '/api/questions') {\n  return Response.json([])\n}",
+        'メソッドとパスの組を見て、該当する処理を呼ぶ部分がルーティング。',
+      ),
+    ],
+    [
       'ルートを登録',
-      'workshopApp()でHonoアプリを作る。app.getの第1引数がパス、第2引数が要求を処理する関数。',
+      'Honoでは「メソッド・パス・処理」を組にして登録する。ルート共通の処理はミドルウェアにまとめられる。作例ではworkshopApp()で全ルートにログを設定している。',
       listing(
         '01-hono-http/server.ts',
         "const app = workshopApp()\napp.get('/api/questions', (c) => c.json([]))\nlisten(app)",
-        'cは1件の要求に対応するContext。c.json([])がJSON応答を作る。',
+        'Honoが一致する関数を呼び、c.jsonがJSON応答を作る。何を返すか、空の投稿をどう扱うかは各ルートで決める。',
       ),
     ],
     [
@@ -248,7 +264,7 @@ export const persistence = [
   page(
     'schema',
     '作例03　質問の設計をスキーマに写す',
-    '前半で決めた主キー・外部キー・既定値を、Drizzleのテーブル定義として記述する。',
+    'ORM（オブジェクト関係マッピング）は、コードの値とデータベースの行・列を対応づける仕組み。質問1件の対応をDrizzleで定義する。',
     '質問テーブルの定義',
     [
       '識別子',
@@ -270,18 +286,18 @@ export const persistence = [
     ],
     [
       '回答状態',
-      'SQLiteでは0/1、TypeScriptではfalse/trueとして扱う。未回答を既定値にする。',
+      'SQLを直接扱うと、回答状態を読み書きするたびに整数と真偽値の対応を考える必要がある。Drizzleは定義した列のモードに従い、読み書きの両方向で変換する。',
       listing(
         '03-sqlite-drizzle/schema.ts',
         "answered: integer('answered', { mode: 'boolean' })\n  .notNull()\n  .default(false),",
-        '新しい投稿ではansweredを送らなくても未回答になる。',
+        'DBの0はfalse、1はtrueとして読める。新規投稿は既定値のfalse（未回答）から始まる。',
       ),
     ],
   ),
   page(
     'store',
-    '配列への追加をDrizzleのINSERTに替える',
-    'POSTの入口と201の応答は同じ。質問を保存してIDを得る部分を差し替える。',
+    'なぜORMを使うのか ─ 同じ投稿をSQLとDrizzleで書く',
+    '作例02の配列をSQLiteに替える。POSTの入口と201の応答を保ったまま、投稿者と本文を1行に保存する。',
     '永続化の実装',
     [
       '接続',
@@ -293,8 +309,17 @@ export const persistence = [
       ),
     ],
     [
+      'SQLを直接書く場合',
+      'パラメーターに本文と投稿者IDを渡す。SQLiteから返る列名はauthor_id。アプリがauthorIdを使うには、列に別名を付けるか、取得した行を変換する。',
+      listing(
+        '同じ書き込みを表すSQL',
+        'INSERT INTO questions (text, author_id)\nVALUES (?, ?)\nRETURNING id, text, author_id, answered;',
+        'RETURNINGで追加した行を取得する。answeredは初期値の0で返る。',
+      ),
+    ],
+    [
       '書き込み',
-      'valuesに渡した値を使ってINSERTする。returningでDBが割り当てたIDを含む行を得る。',
+      'Drizzleは列定義を使ってINSERTを組み立て、結果を変換する。authorIdに文字列を渡すとTypeScriptの型検査で分かる。実際に届いた本文は投稿処理で検証する。',
       diagram(
         persist(4),
         'db.insert(questions).values({ text, authorId }).returning().get()',
@@ -422,7 +447,7 @@ export const authentication = [
   page(
     'middleware',
     'Honoのミドルウェアで本人を特定する',
-    'ミドルウェアはルートの前後に共通処理を挟む仕組み。ログイン用ルートの後に登録し、一覧・投稿・更新を保護する。',
+    '一覧・投稿・更新はすべて本人確認が必要。ログイン用ルートの後でミドルウェアを一度登録し、三つのハンドラーで同じ確認を共有する。',
     'セッションの検証',
     [
       'セッションを検索',

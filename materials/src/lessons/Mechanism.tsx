@@ -250,6 +250,27 @@ function DataGrid({ title, columns, rows, focus }: Grid) {
 
 export function Mechanism({ visual }: { visual: Visual }) {
   switch (visual.kind) {
+    case 'question':
+      return (
+        <div className="opening">
+          <section className="opening-question" aria-label="質問の記録">
+            <header><span>質問一覧</span><span>質問 17</span></header>
+            <h2>「SQLとは？」</h2>
+            <div className="question-byline">
+              <span>投稿者　学生</span>
+              <strong key={String(visual.answered)} data-answered={visual.answered}>
+                {visual.answered ? '✓ 回答済み' : '未回答'}
+              </strong>
+            </div>
+          </section>
+          <dl className="opening-plan">
+            <dt>前半　原理編</dt>
+            <dd>通信・保存・権限の仕組みを学ぶ</dd>
+            <dt>後半　構築編</dt>
+            <dd>質問箱のAPIを実装し、動作を確かめる</dd>
+          </dl>
+        </div>
+      )
     case 'sequence':
       return <Sequence {...visual} />
     case 'choices':

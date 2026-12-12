@@ -10,8 +10,10 @@ const resources = [
     'https://nodejs.org/en/learn/getting-started/introduction-to-nodejs',
   ],
   ['Hono と Node.js', 'https://hono.dev/docs/getting-started/nodejs'],
+  ['Hono のルーティング', 'https://hono.dev/docs/api/routing'],
   ['Hono のミドルウェア', 'https://hono.dev/docs/concepts/middleware'],
   ['Drizzle と SQLite', 'https://orm.drizzle.team/docs/get-started-sqlite'],
+  ['Drizzle のスキーマ定義', 'https://orm.drizzle.team/docs/sql-schema-declaration'],
   ['マイグレーション', 'https://orm.drizzle.team/docs/migrations'],
   ['SQLite の用途', 'https://sqlite.org/whentouse.html'],
 ]

@@ -24,6 +24,7 @@ export type Visual =
   | Sequence
   | Sheets
   | Choices
+  | { kind: 'question'; answered: boolean }
   | { kind: 'auth'; role: number }
   | { kind: 'url'; part: number }
   | { kind: 'blueprint'; active: number; decisions: [string, string][] }

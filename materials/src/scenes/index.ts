@@ -10,19 +10,20 @@ import {
   persistence,
   authentication,
 } from '../lessons/build'
-import { verification } from '../lessons/practice'
+import { verification, review } from '../lessons/practice'
 
 const chapters: [string, Page[]][] = [
-  ['原理編 ／ 質問箱の設計', introduction],
-  ['原理編 ／ API契約', contract],
-  ['原理編 ／ データ設計', data],
-  ['原理編 ／ アクセス制御と仕様', access],
-  ['構築編 ／ 設計から実装へ', planning],
-  ['構築編 ／ 作例01　HTTP応答', endpoint],
-  ['構築編 ／ 作例02　投稿', posting],
-  ['構築編 ／ 作例03　永続化', persistence],
-  ['構築編 ／ 作例04　認証と認可', authentication],
-  ['構築編 ／ 仕様変更とテスト', verification],
+  ['原理編 ／ 完成例と講義の見取り図', introduction],
+  ['原理編 ／ 通信　要求と応答', contract],
+  ['原理編 ／ 保存　データベース', data],
+  ['原理編 ／ 権限　認証と認可', access],
+  ['構築編 ／ 実装の見取り図と準備', planning],
+  ['構築編 ／ 通信　作例01・一覧', endpoint],
+  ['構築編 ／ 通信　作例02・投稿', posting],
+  ['構築編 ／ 保存　作例03・永続化', persistence],
+  ['構築編 ／ 権限　作例04・認証と認可', authentication],
+  ['構築編 ／ 完成したAPIの変更と検証', verification],
+  ['構築編 ／ 振り返りと応用', review],
 ]
 
 export const scenes: SceneDefinition[] = chapters.flatMap(([section, pages]) =>
