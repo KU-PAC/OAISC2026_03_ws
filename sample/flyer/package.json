@@ -1,0 +1,14 @@
+{
+  "name": "@ai-guide/flyer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4174 --strictPort",
+    "build": "vite build",
+    "export": "node --import tsx scripts/export.ts"
+  },
+  "dependencies": {
+    "@ai-guide/shared": "*"
+  }
+}

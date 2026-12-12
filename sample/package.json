@@ -1,0 +1,37 @@
+{
+  "name": "backend-workshop-samples",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "step:1": "tsx 01-hono-http/server.ts",
+    "step:2": "tsx 02-questions-api/server.ts",
+    "step:3": "tsx 03-sqlite-drizzle/server.ts",
+    "step:4": "tsx 04-auth/server.ts",
+    "dev": "npm run build:web && tsx watch 04-auth/server.ts",
+    "start": "npm run step:4",
+    "db:generate": "drizzle-kit generate",
+    "build:web": "vite build web",
+    "build": "tsc --noEmit && npm run build:web",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.0",
+    "better-sqlite3": "^12.4.1",
+    "drizzle-orm": "0.45.2",
+    "hono": "^4.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "drizzle-kit": "^0.31.4",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
+  }
+}

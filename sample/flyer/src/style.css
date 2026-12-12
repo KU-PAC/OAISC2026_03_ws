@@ -1,0 +1,35 @@
+@page { size: A4 portrait; margin: 0; }
+body { background: #e0e6ec; }
+.preview { padding: 24px; }
+.toolbar { width: 210mm; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--color-secondary); }
+.toolbar button { border: 1px solid var(--color-primary); padding: 8px 18px; background: white; color: var(--color-primary); }
+.sheet { width: 210mm; height: 297mm; background: white; margin: auto; display: flex; flex-direction: column; overflow: hidden; }
+.paper-header { margin: 6mm 12mm 0; padding-bottom: 2mm; border-bottom: .7mm solid var(--color-primary); flex-shrink: 0; }
+.paper-kicker { display: flex; justify-content: space-between; font-size: 8pt; color: var(--color-secondary); letter-spacing: .04em; }
+h1 { font-size: 22pt; color: var(--color-primary); line-height: 1.4; letter-spacing: -.025em; margin: 2mm 0 1.5mm; }
+.paper-subtitle { font-size: 10pt; margin: 0; color: var(--color-secondary); }
+.abstract { margin: 2mm 0 0; font-size: 9pt; line-height: 1.75; }.abstract strong { margin-right: 2mm; color: var(--color-primary); }
+.paper-main { padding: 3mm 12mm 0; flex-shrink: 0; }
+.paper-main > section + section { margin-top: 3mm; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 3mm; margin-bottom: 2mm; }
+h2 { font-size: 11pt; margin: 0; line-height: 1.5; color: var(--color-primary); }.section-heading h2 > span { display: inline-block; width: 5mm; margin-right: 1.5mm; font-size: 9pt; color: var(--color-secondary); }.section-heading small { font-size: 7pt; color: var(--color-secondary); white-space: nowrap; }
+h3 { font-size: 9pt; line-height: 1.65; margin: 0; }
+figure { margin: 0; min-width: 0; }figure svg { display: block; width: 100%; height: auto; }figcaption { font-size: 7.4pt; color: var(--color-secondary); line-height: 1.7; }
+.figure-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }.figure-pair h3 { padding-bottom: 1mm; border-bottom: .25mm solid var(--color-border); }.figure-pair svg { margin-top: 1mm; }
+.study-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6mm; }.effect-figure h3 { margin-bottom: 1mm; }.effect-figure figcaption { margin-top: 1mm; }.study-reading { padding-left: 4mm; border-left: .25mm solid var(--color-border); }.study-reading p { font-size: 9pt; line-height: 1.8; margin: 1.5mm 0 0; }.contrast-study { margin-top: 3mm; padding-top: 2mm; border-top: .25mm solid var(--color-border); }.interpretation { margin: 2mm 0 0; padding: 2mm 3mm; background: var(--color-surface); font-size: 8pt; line-height: 1.7; }
+.mechanism-head { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7mm; padding: 0 2mm 1.5mm; font-size: 7.5pt; color: var(--color-secondary); }
+.mechanism-rows { display: grid; gap: 2mm; }.mechanism-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7mm; }.mechanism-row > span { padding: 2mm; background: var(--color-surface); font-size: 8.5pt; line-height: 1.7; position: relative; }.mechanism-row > span:not(:last-child)::after { content: '→'; position: absolute; right: -5.5mm; top: 2mm; color: var(--color-accent); font-weight: 700; }.mechanism-row b { font-size: 7.5pt; display: inline-block; margin-right: 2mm; color: var(--color-secondary); }
+.figure-note { margin: 2mm 0 0; font-size: 7.3pt; line-height: 1.7; color: var(--color-secondary); }
+.method-flow { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; padding: 0; margin: 2mm 0 3mm; }.method-flow li { border-top: .5mm solid var(--color-primary); padding-top: 1.3mm; }.method-flow span { display: block; font-size: 7.5pt; color: var(--color-secondary); }.method-flow strong { display: block; font-size: 8.3pt; line-height: 1.65; margin-top: .5mm; }
+.evaluation { width: 100%; border-collapse: collapse; font-size: 8pt; line-height: 1.6; }.evaluation th,.evaluation td { text-align: left; padding: 1.3mm 2mm; border-bottom: .2mm solid var(--color-border); }.evaluation thead { background: var(--color-surface); }.evaluation td:first-child { white-space: nowrap; }
+.paper-footer { margin: auto 12mm 6mm; padding-top: 3mm; flex-shrink: 0; }.conclusion { font-size: 10pt; font-weight: 700; line-height: 1.7; padding-top: 2mm; margin: 0 0 2mm; border-top: .5mm solid var(--color-primary); }.brief-references { display: grid; grid-template-columns: 1fr 1fr; gap: .6mm 4mm; }.brief-references p { font-size: 6.9pt; line-height: 1.6; margin: 0; color: var(--color-secondary); }.brief-references a { text-decoration: none; }.provenance { font-size: 6.6pt; line-height: 1.7; color: var(--color-secondary); margin: 2mm 0 0; }
+@media print { body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }.preview { padding: 0; }.toolbar { display: none; }.sheet { margin: 0; break-after: avoid; } }
+@media screen and (max-width: 850px) { .preview { padding: 16px; width: max-content; min-width: 100%; } }
+
+.paired-caption { font-size: 7.4pt; color: var(--color-secondary); line-height: 1.7; margin: 1mm 0 0; }
+.lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; margin-top: 3mm; }.lower-grid .section-heading small { display: none; }
+.mechanism-table { width: 100%; border-collapse: collapse; font-size: 8pt; line-height: 1.7; }.mechanism-table th,.mechanism-table td { text-align: left; padding: 1.7mm 1.5mm; border-bottom: .2mm solid var(--color-border); }.mechanism-table thead { background: var(--color-surface); }.mechanism-table th:first-child { width: 24%; font-weight: 400; }.mechanism-table td { width: 38%; }
+.lower-grid .method-flow { grid-template-columns: 1fr 1fr; gap: 1.3mm 3mm; margin: 0 0 2mm; }.lower-grid .method-flow li { display: flex; gap: 1.5mm; align-items: baseline; padding-top: 1mm; border-top-width: .3mm; }.lower-grid .method-flow span,.lower-grid .method-flow strong { display: inline; margin: 0; }.lower-grid .method-flow strong { font-size: 8pt; }
+.evaluation-mini { margin: 0; font-size: 8pt; line-height: 1.7; }.evaluation-mini > div { display: grid; grid-template-columns: 19mm 1fr; gap: 1mm; padding: 1.2mm 1mm; border-bottom: .2mm solid var(--color-border); }.evaluation-mini dt { font-weight: 700; }.evaluation-mini dd { margin: 0; }.lower-grid .figure-note { margin-top: 2mm; }
+
+.keep-word { white-space: nowrap; }

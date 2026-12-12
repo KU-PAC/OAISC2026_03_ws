@@ -1,0 +1,14 @@
+{
+  "name": "@ai-guide/slide",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "export": "node --import tsx src/generate.ts",
+    "preview": "node --import tsx scripts/preview.ts"
+  },
+  "dependencies": {
+    "@ai-guide/shared": "*",
+    "pptxgenjs": "4.0.1"
+  }
+}

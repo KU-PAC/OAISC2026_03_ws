@@ -1,0 +1,1 @@
+ALTER TABLE `questions` ADD `answered` integer DEFAULT false NOT NULL;

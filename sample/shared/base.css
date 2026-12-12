@@ -1,0 +1,12 @@
+@import '@fontsource/noto-sans-jp/400.css';
+@import '@fontsource/noto-sans-jp/700.css';
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Noto Sans JP', Arial, 'Noto Sans CJK JP', Meiryo, sans-serif; color: var(--color-text); background: #fff; -webkit-font-smoothing: antialiased; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button, input { font: inherit; }
+a { color: inherit; text-underline-offset: .22em; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 5px; }
+::selection { background: #dce5ef; color: #0c2039; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; } }
