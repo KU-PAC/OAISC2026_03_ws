@@ -31,7 +31,7 @@ for (const id of selectedSites) {
   const redirect = await request(origin.replace('https:', 'http:'));
   assert.equal(redirect.status, 301, `${id}: HTTPS redirect`);
   assert.equal(new URL(redirect.headers.get('location')).origin, origin);
-  for (const missing of ['assets/nonexistent-release-check.js', 'downloads/nonexistent-release-check.pdf']) {
+  for (const missing of ['assets/nonexistent-release-check.js', 'qr/nonexistent-release-check.png']) {
     const response = await request(`${origin}/${missing}`);
     assert.ok([403, 404].includes(response.status), `${id}: missing file must keep its real error status`);
     await response.arrayBuffer();

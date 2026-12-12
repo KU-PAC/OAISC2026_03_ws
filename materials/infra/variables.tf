@@ -22,7 +22,7 @@ variable "aws_profile" {
 }
 
 variable "aws_region" {
-  description = "Region for the two private S3 origin buckets"
+  description = "Region for the private S3 origin"
   type        = string
 }
 
@@ -50,14 +50,14 @@ variable "acm_certificate_arn" {
 }
 
 variable "site_subdomains" {
-  description = "One DNS label for the workshop lecture and the student AI guide"
+  description = "DNS labels for the backend workshop slides and question box"
   type        = map(string)
   validation {
     condition = (
       toset(keys(var.site_subdomains)) == toset(["materials", "sample"]) &&
-      alltrue([for label in values(var.site_subdomains) : can(regex("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", label))]) &&
-      length(toset(values(var.site_subdomains))) == 2
+      length(toset(values(var.site_subdomains))) == 2 &&
+      alltrue([for label in values(var.site_subdomains) : can(regex("^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", label))])
     )
-    error_message = "Provide two different DNS labels, with keys materials and sample."
+    error_message = "Provide two distinct DNS labels for materials and sample."
   }
 }

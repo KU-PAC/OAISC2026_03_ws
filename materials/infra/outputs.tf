@@ -1,5 +1,5 @@
 output "sites" {
-  description = "Independent deployment destinations for the lecture and sample website"
+  description = "Static distributions for the backend workshop slides and React client"
   value = {
     for site, config in local.sites : site => {
       url             = "https://${config.hostname}"
@@ -12,5 +12,5 @@ output "sites" {
 
 output "state_key" {
   description = "Workshop-only backend key; the reference deployment is separate"
-  value       = "webpage/oai-sc-2026-02/terraform.tfstate"
+  value       = "webpage/oai-sc-2026-03/terraform.tfstate"
 }

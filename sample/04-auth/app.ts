@@ -15,7 +15,7 @@ function digest(value: string) {
   return createHash('sha256').update(value).digest()
 }
 
-export function authenticatedApp(store: Store, passwords: Passwords) {
+export function authenticatedApp(store: Store, passwords: Passwords, publicOrigin?: string) {
   const app = new Hono<{ Variables: { user: User } }>()
   const sessions = new Map<string, { user: User; expires: number }>()
   app.use('/api/*', logger())
@@ -24,7 +24,7 @@ export function authenticatedApp(store: Store, passwords: Passwords) {
     const origin = c.req.header('Origin')
     if (
       origin &&
-      origin !== new URL(c.req.url).origin &&
+      origin !== (publicOrigin ?? new URL(c.req.url).origin) &&
       c.req.method !== 'GET'
     ) {
       return c.json({ error: '同じ質問箱の画面から操作してください。' }, 403)
@@ -56,6 +56,7 @@ export function authenticatedApp(store: Store, passwords: Passwords) {
     sessions.set(token, { user, expires: Date.now() + lifetime * 1000 })
     setCookie(c, cookieName, token, {
       httpOnly: true,
+      secure: Boolean(publicOrigin),
       sameSite: 'Strict',
       path: '/api',
       maxAge: lifetime,

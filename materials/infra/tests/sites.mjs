@@ -40,25 +40,23 @@ try {
     await page.locator('h1').waitFor();
     await page.evaluate(() => document.fonts.ready);
     if (id === 'materials') {
-      assert.match(await page.title(), /^AIと作るWebデザイン入門 \| OAI SC/);
+      assert.match(await page.title(), /質問箱で学ぶバックエンド開発/);
       assert.equal(await page.locator('.presentation').count(), 1);
-      assert.equal(await page.locator('.steps > li').count(), 0);
+      await page.getByRole('button', { name: '次の段階へ' }).click();
+      await page.getByText('✓ 回答済み', { exact: true }).waitFor();
+      await page.getByRole('button', { name: '次の段階へ' }).click();
+      await page.locator('.attendance-link').first().waitFor();
+      assert.equal(await page.locator('.attendance-link').count(), 2);
     } else {
-      assert.equal(await page.title(), '大学生の生成AI利用と学習成果');
-      assert.equal(await page.locator('.steps > li').count(), 6);
-      assert.equal(await page.locator('.presentation').count(), 0);
-      for (const [suffix, magic, offset] of [['pdf', '%PDF', 0], ['pptx', 'PK', 0], ['mp4', 'ftyp', 4]]) {
-        const file = await page.request.get(`${origin}/downloads/ai-guide.${suffix}`);
-        assert.equal(file.status(), 200);
-        assert.equal((await file.body()).subarray(offset, offset + magic.length).toString(), magic);
-      }
+      assert.equal(await page.title(), '授業の質問箱');
+      assert.ok(await page.getByRole('button', { name: 'ログインする' }).isVisible());
     }
     await page.screenshot({ path: path.join(screenshots, `${id}-desktop.png`) });
     const missing = await page.request.get(`${origin}/assets/does-not-exist.js`);
     assert.equal(missing.status(), 404);
     assert.deepEqual(errors, []);
     results.push({ site: id, title: await page.title(), files: listing.size, browser_errors: errors, missing_asset_status: 404 });
-    console.log(`Prepared ${id}: correct application, root assets, downloads and real missing-file errors verified`);
+    console.log(`Prepared ${id}: correct application, opening, QR cards and missing-file errors verified`);
     await page.close();
   }
   await writeFile(path.join(buildRoot, 'site-check.json'), JSON.stringify({ checked_at: new Date().toISOString(), results }, null, 2) + '\n');

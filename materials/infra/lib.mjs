@@ -20,10 +20,10 @@ export function selectSites(args, allowedFlags = []) {
   assert.ok(siteIds.includes(id), 'Site must be materials or sample');
   return [id];
 }
-export const sources = { materials: 'materials/dist', sample: 'sample/website/dist' };
+export const sources = { materials: 'materials/dist', sample: 'sample/web/dist' };
 export const backend = {
   bucket: 'terraform-state-bucket-366950153268-ap-northeast-1-an',
-  key: 'webpage/oai-sc-2026-02/terraform.tfstate',
+  key: 'webpage/oai-sc-2026-03/terraform.tfstate',
   region: 'ap-northeast-1',
 };
 export const hash = data => createHash('sha256').update(data).digest('hex');
@@ -38,7 +38,7 @@ export function validateConfig(config) {
   assert.match(config.acm_certificate_arn, new RegExp(`^arn:aws:acm:us-east-1:${config.account_id}:certificate/[0-9a-f-]+$`));
   assert.deepEqual(Object.keys(config.site_subdomains).sort(), [...siteIds].sort());
   const labels = Object.values(config.site_subdomains);
-  assert.equal(new Set(labels).size, 2, 'Sites must have different hostnames');
+  assert.equal(new Set(labels).size, siteIds.length, 'Sites must have distinct hostnames');
   for (const label of labels) assert.match(label, /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/);
   return config;
 }

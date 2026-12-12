@@ -12,7 +12,7 @@ terraform {
   # Never reuse ref/infra/.terraform, its state, or its saved plan.
   backend "s3" {
     bucket       = "terraform-state-bucket-366950153268-ap-northeast-1-an"
-    key          = "webpage/oai-sc-2026-02/terraform.tfstate"
+    key          = "webpage/oai-sc-2026-03/terraform.tfstate"
     region       = "ap-northeast-1"
     profile      = "kupac"
     encrypt      = true

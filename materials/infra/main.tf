@@ -115,6 +115,33 @@ resource "aws_cloudfront_distribution" "site" {
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
+  dynamic "origin" {
+    for_each = each.key == "sample" ? [local.api_origin] : []
+    content {
+      domain_name = origin.value
+      origin_id   = "hono"
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "https-only"
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
+    }
+  }
+
+  dynamic "ordered_cache_behavior" {
+    for_each = each.key == "sample" ? ["api"] : []
+    content {
+      path_pattern             = "/api/*"
+      target_origin_id         = "hono"
+      viewer_protocol_policy   = "https-only"
+      allowed_methods          = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+      cached_methods           = ["GET", "HEAD"]
+      cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
+      origin_request_policy_id = data.aws_cloudfront_origin_request_policy.api.id
+    }
+  }
+
   default_cache_behavior {
     allowed_methods        = ["GET", "HEAD"]
     cached_methods         = ["GET", "HEAD"]
@@ -124,8 +151,7 @@ resource "aws_cloudfront_distribution" "site" {
     cache_policy_id        = aws_cloudfront_cache_policy.site.id
   }
 
-  # Both applications use / plus hash anchors, not client-side path routing.
-  # Do not replace missing JS, fonts or downloads with index.html.
+  # Keep missing assets as HTTP errors so an incomplete release is detectable.
   restrictions {
     geo_restriction {
       restriction_type = "none"
@@ -187,3 +213,6 @@ resource "aws_route53_record" "ipv6" {
     evaluate_target_health = false
   }
 }
+
+data "aws_cloudfront_cache_policy" "disabled" { name = "Managed-CachingDisabled" }
+data "aws_cloudfront_origin_request_policy" "api" { name = "Managed-AllViewerExceptHostHeader" }

@@ -1,0 +1,92 @@
+#!/bin/bash
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+cloud-init status --wait >/dev/null || test "$?" -eq 2
+apt-get -o DPkg::Lock::Timeout=240 update -qq
+apt-get -o DPkg::Lock::Timeout=240 install -y -qq caddy python3-boto3
+device="/dev/disk/by-id/nvme-Amazon_Elastic_Block_Store_${volume_serial}"
+udevadm settle
+test -b "$device"
+if ! blkid "$device" >/dev/null; then mkfs.ext4 -q "$device"; fi
+uuid=$(blkid -s UUID -o value "$device")
+mkdir -p /srv/question-data /opt/question-box/releases
+if ! grep -q "^UUID=$uuid " /etc/fstab; then echo "UUID=$uuid /srv/question-data ext4 defaults,nofail 0 2" >> /etc/fstab; fi
+mountpoint -q /srv/question-data || mount /srv/question-data
+test "$(findmnt -n -o UUID /srv/question-data)" = "$uuid"
+id workshop-api >/dev/null 2>&1 || useradd -r -M -s /usr/sbin/nologin workshop-api
+chown workshop-api:workshop-api /srv/question-data
+chmod 750 /srv/question-data
+release=/opt/question-box/releases/${digest}
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+umask 077
+/usr/bin/python3 - "$work" <<'PY'
+import boto3, os, secrets, sys
+region = '${region}'
+work = sys.argv[1]
+boto3.client('s3', region_name=region).download_file('${bucket}', '${object}', work + '/api.tar.gz')
+ssm = boto3.client('ssm', region_name=region)
+with open(work + '/env', 'w') as env:
+    for role in ('student', 'teacher'):
+        key = '${password_path}/' + role
+        try:
+            value = ssm.get_parameter(Name=key, WithDecryption=True)['Parameter']['Value']
+        except ssm.exceptions.ParameterNotFound:
+            value = secrets.token_urlsafe(24)
+            ssm.put_parameter(Name=key, Type='SecureString', Value=value, Overwrite=False)
+        assert value and all(c.isalnum() or c in '-_' for c in value)
+        env.write(role.upper() + '_PASSWORD=' + value + '\n')
+PY
+echo "${digest}  $work/api.tar.gz" | sha256sum -c -
+install -m 600 "$work/env" /etc/question-box.env
+umask 022
+mkdir -p "$release"
+tar --no-same-owner -xzf "$work/api.tar.gz" -C "$release"
+ln -sfn "$release" /opt/question-box/current.next
+mv -Tf /opt/question-box/current.next /opt/question-box/current
+cat > /etc/systemd/system/question-box.service <<'UNIT'
+[Unit]
+Description=Workshop question API
+After=network.target
+RequiresMountsFor=/srv/question-data
+[Service]
+User=workshop-api
+WorkingDirectory=/opt/question-box/current
+ExecStart=/opt/question-box/current/node 04-auth/server.ts
+Environment=DB_FILE=/srv/question-data/questions.sqlite
+Environment=PUBLIC_ORIGIN=https://${site}
+EnvironmentFile=/etc/question-box.env
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/question-data
+[Install]
+WantedBy=multi-user.target
+UNIT
+cat > /etc/caddy/Caddyfile <<'CADDY'
+${origin} {
+  tls {
+    issuer acme {
+      disable_tlsalpn_challenge
+    }
+  }
+  handle /api/* {
+    request_body {
+      max_size 16KB
+    }
+    reverse_proxy 127.0.0.1:3000
+  }
+  respond 404
+}
+CADDY
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+systemctl daemon-reload
+systemctl enable question-box caddy
+systemctl restart question-box
+systemctl reload-or-restart caddy
+for i in $(seq 1 30); do
+  if [ "$(curl -s -o /dev/null -w '%%{http_code}' http://127.0.0.1:3000/api/me)" = 401 ]; then exit 0; fi
+  sleep 2
+done
+exit 1

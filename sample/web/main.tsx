@@ -96,7 +96,7 @@ function QuestionBox() {
         <section className="login">
           <h2>ログイン</h2>
           <p>
-            サーバーを起動した端末に表示されるパスワードを入力してください。
+            講師から案内されたパスワードを入力してください。手元で実行している場合は、起動した端末に表示されます。
           </p>
           <form onSubmit={login}>
             <label>

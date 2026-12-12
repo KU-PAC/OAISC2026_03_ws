@@ -8,7 +8,7 @@ import {
   inventory, uploadCommands, validateTargets, selectSites, backend, infraRoot,
 } from '../lib.mjs';
 
-test('a sample-only release never selects materials and rejects ambiguous destinations', () => {
+test('a release can target the slides or the React site', () => {
   assert.deepEqual(selectSites([]), ['materials', 'sample']);
   assert.deepEqual(selectSites(['--execute', '--site=sample'], ['--execute']), ['sample']);
   assert.deepEqual(selectSites(['--site=materials']), ['materials']);
@@ -17,50 +17,49 @@ test('a sample-only release never selects materials and rejects ambiguous destin
   }
 });
 
-test('reference parameters are filled and the two websites have distinct destinations', () => {
+test('the lecture has its own host, bucket and workshop state', () => {
   const config = loadConfig({});
   assert.equal(config.account_id, '366950153268');
   assert.equal(config.aws_profile, 'kupac');
   assert.equal(config.aws_region, 'ap-northeast-1');
   const targets = destinations(config);
-  assert.equal(targets.materials.url, 'https://web-design-workshop.dev.kupac.org');
-  assert.equal(targets.sample.url, 'https://student-ai-guide.dev.kupac.org');
-  assert.notEqual(targets.materials.bucket, targets.sample.bucket);
-  assert.notEqual(backend.key, 'webpage/signal-arcade/terraform.tfstate');
+  assert.equal(targets.materials.url, 'https://backend-workshop.dev.kupac.org');
+  assert.equal(targets.sample.url, 'https://question-box.dev.kupac.org');
+  assert.equal(targets.materials.bucket, 'oai-sc-2026-03-materials-366950153268');
+  assert.equal(backend.key, 'webpage/oai-sc-2026-03/terraform.tfstate');
 });
 
-test('duplicate hosts, invalid labels and certificates in another account are rejected', () => {
+test('additional sites, invalid labels and certificates in another account are rejected', () => {
   const config = loadConfig({});
   assert.throws(() => validateConfig({ ...config, site_subdomains: { materials: 'same', sample: 'same' } }));
-  assert.throws(() => validateConfig({ ...config, site_subdomains: { materials: 'nested.name', sample: 'okay' } }));
+  assert.throws(() => validateConfig({ ...config, site_subdomains: { materials: 'nested.name' } }));
   assert.throws(() => validateConfig({ ...config, account_id: '000000000000' }));
   assert.throws(() => validateConfig({ ...config, domain_suffix: 'other.example' }));
 });
 
 test('an ACM wildcard covers one DNS label, not nested hosts or lookalike suffixes', () => {
-  assert.ok(certificateCovers('student-ai-guide.dev.kupac.org', '*.dev.kupac.org'));
-  assert.ok(certificateCovers('student-ai-guide.dev.kupac.org', 'student-ai-guide.dev.kupac.org'));
-  assert.equal(certificateCovers('nested.student-ai-guide.dev.kupac.org', '*.dev.kupac.org'), false);
+  assert.ok(certificateCovers('backend-workshop.dev.kupac.org', '*.dev.kupac.org'));
+  assert.ok(certificateCovers('backend-workshop.dev.kupac.org', 'backend-workshop.dev.kupac.org'));
+  assert.equal(certificateCovers('nested.backend-workshop.dev.kupac.org', '*.dev.kupac.org'), false);
   assert.equal(certificateCovers('dev.kupac.org', '*.dev.kupac.org'), false);
-  assert.equal(certificateCovers('student-ai-guide.dev.kupac.org.evil.example', '*.dev.kupac.org'), false);
+  assert.equal(certificateCovers('backend-workshop.dev.kupac.org.evil.example', '*.dev.kupac.org'), false);
 });
 
 test('stable-name documents and HTML revalidate; only hashed Vite assets are immutable', () => {
-  for (const key of ['index.html', 'downloads/ai-guide.pdf', 'downloads/ai-guide.pptx', 'downloads/ai-guide.mp4', 'favicon.svg', 'licenses/OFL-NotoSansJP.txt', 'assets/unhashed.js']) {
+  for (const key of ['index.html', 'qr/1_ワークショップ_Luma登録.png', 'favicon.svg', 'assets/unhashed.js']) {
     assert.equal(cacheControl(key), 'no-cache', key);
   }
   assert.match(cacheControl('assets/index-B2XuYX65.js'), /immutable/);
   assert.match(cacheControl('assets/noto-sans-jp-400-ABCD_123.woff2'), /immutable/);
-  assert.equal(contentType('downloads/ai-guide.mp4'), 'video/mp4');
-  assert.equal(contentType('downloads/ai-guide.pptx'), 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+  assert.equal(contentType('qr/1_ワークショップ_Luma登録.png'), 'image/png');
   assert.equal(contentType('assets/index-12345678.js'), 'application/javascript');
   assert.equal(contentType('assets/noto-12345678.woff2'), 'font/woff2');
 });
 
 test('upload commands preserve old hashes, explicitly set metadata and replace index last', () => {
-  const keys = ['index.html', 'downloads/ai-guide.pdf', 'favicon.svg', 'assets/index-12345678.js'];
+  const keys = ['index.html', 'qr/1_ワークショップ_Luma登録.png', 'favicon.svg', 'assets/index-12345678.js'];
   const listing = keys.map(key => ({ key, cache_control: cacheControl(key), content_type: contentType(key) }));
-  const commands = uploadCommands('sample', destinations(loadConfig({})).sample, listing);
+  const commands = uploadCommands('materials', destinations(loadConfig({})).materials, listing);
   assert.equal(commands[0][commands[0].indexOf('--cache-control') + 1], 'public,max-age=31536000,immutable');
   const final = commands.at(-1);
   assert.ok(final[2].endsWith('index.html'));
@@ -78,8 +77,8 @@ test('Terraform output cannot redirect an upload to a different bucket or host',
     ...target, distribution_id: 'E123456789ABCD', cloudfront_host: 'd123456789.cloudfront.net',
   }]));
   assert.deepEqual(validateTargets(config, targets), targets);
-  assert.throws(() => validateTargets(config, { ...targets, sample: { ...targets.sample, bucket: 'signal-arcade-gomoku-366950153268' } }));
-  assert.throws(() => validateTargets(config, { ...targets, sample: { ...targets.sample, url: 'https://elsewhere.example' } }));
+  assert.throws(() => validateTargets(config, { ...targets, materials: { ...targets.materials, bucket: 'signal-arcade-gomoku-366950153268' } }));
+  assert.throws(() => validateTargets(config, { ...targets, materials: { ...targets.materials, url: 'https://elsewhere.example' } }));
 });
 
 test('inventory checks content hashes and excludes hidden files, symlinks and glob keys', async () => {
